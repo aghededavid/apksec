@@ -1,0 +1,35 @@
+rules:
+  - id: android-webview-addjavascriptinterface
+    message: "WebView exposes a JavaScript bridge. Ensure only trusted content can access it."
+    severity: WARNING
+    languages: [java, kotlin]
+    pattern-either:
+      - pattern: $WEBVIEW.addJavascriptInterface(...)
+      - pattern: addJavascriptInterface(...)
+    metadata:
+      category: security
+      owasp_mobile: "M4: Insufficient Input/Output Validation"
+      fix: "Restrict bridge exposure to trusted origins and minimize exposed methods."
+
+  - id: android-insecure-trustmanager-empty-check
+    message: "TrustManager checkServerTrusted is empty, which can disable certificate validation."
+    severity: ERROR
+    languages: [java, kotlin]
+    pattern: |
+      public void checkServerTrusted(...) {
+      }
+    metadata:
+      category: security
+      owasp_mobile: "M5: Insecure Communication"
+      fix: "Remove permissive TrustManager implementations and rely on platform TLS validation."
+
+  - id: android-md5-message-digest
+    message: "MD5 is used through MessageDigest."
+    severity: WARNING
+    languages: [java, kotlin]
+    pattern: MessageDigest.getInstance("MD5")
+    metadata:
+      category: security
+      owasp_mobile: "M10: Insufficient Cryptography"
+      fix: "Replace MD5 with SHA-256 for non-password hashing or a password hashing KDF for passwords."
+
